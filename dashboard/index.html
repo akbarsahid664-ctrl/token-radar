@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="sweep" aria-hidden="true"></span>
+    <div>
+      <div class="brand-name">TOKEN RADAR</div>
+      <div class="brand-tag">Find the launch before it happens</div>
+    </div>
+  </div>
+  <div class="top-meta" id="top-meta"></div>
+</header>
+<main>
+  <section class="lede">
+    <div>
+      <h1>Every protocol that records no token, ranked by what its token would be worth.</h1>
+      <p><span id="board-count">198</span> protocols with no token on record, valued the way a buyer would: what comparable
+      tokens already trade at, times the protocol's own size, growth and track record. The 40
+      protocols on the watchlist are the floor — the radar keeps every one of them, then finds
+      the early ones below it.</p>
+      <p class="warn">A protocol on this board <strong>records no token</strong> — that is what its
+      DefiLlama record says, not proof it has none. An implied value is this radar's own claim
+      about a token that may never exist. Nothing here predicts whether or when a token is issued.</p>
+    </div>
+    <div class="facts" id="facts"></div>
+  </section>
+
+  <details class="method" id="method">
+    <summary>How the value is computed — model radar-2</summary>
+    <div class="method-body">
+      <p><code>implied = TVL × category multiple × growth × maturity</code></p>
+      <ul>
+        <li><strong>Category multiple</strong> — the median market-cap-to-TVL ratio of the protocols
+        that already trade in the same category (at least 3 of them). Where fewer than 3 trade there,
+        the median across every listed protocol is used instead. Clamped to 0.05 – 1.50.</li>
+        <li><strong>Growth</strong> — <code>1 + clamp(7d change, −50%, +150%) × 0.4</code>.</li>
+        <li><strong>Maturity</strong> — <code>0.7 + min(age, 1460 days) / 1460 × 0.5</code>. A protocol
+        that has run longer with no token has proven it can hold value without one. Unknown age counts
+        as 365 days.</li>
+        <li>Implied values are rounded to whole dollars; where two protocols compute the same value,
+        the lower rank drops $1 so ranks stay distinct.</li>
+      </ul>
+      <div class="mults" id="multiples"></div>
+    </div>
+  </details>
+
+  <section class="controls" id="controls">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab active" data-tab="pre-token" role="tab">Pre-token board</button>
+      <button type="button" class="tab" data-tab="live" role="tab">Live tokens</button>
+    </div>
+    <div class="filters">
+      <label>Search <input type="search" id="q" placeholder="name or slug" autocomplete="off"></label>
+      <label>Category <select id="category"><option value="all">All categories</option></select></label>
+      <label>Chain <select id="chain"><option value="all">All chains</option></select></label>
+      <label class="check"><input type="checkbox" id="watchlist"> Watchlist only</label>
+      <label>Sort <select id="sort">
+        <option value="implied">Implied value</option>
+        <option value="tvl">TVL</option>
+        <option value="change">7d change</option>
+        <option value="age">Age</option>
+        <option value="rank">Rank</option>
+      </select></label>
+    </div>
+  </section>
+
+  <section class="detail" id="detail" hidden></section>
+
+  <section class="board-wrap" id="board-wrap">
+    <table class="board" id="board">
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th>Protocol</th>
+          <th class="num">TVL</th>
+          <th class="num">7d</th>
+          <th class="num">Age</th>
+          <th class="num">Implied value</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="count" id="count"></p>
+  </section>
+
+  <section class="board-wrap" id="live-wrap" hidden>
+    <table class="board" id="live-board">
+      <thead>
+        <tr>
+          <th>Protocol</th>
+          <th class="num">TVL</th>
+          <th class="num">Market cap</th>
+          <th class="num">7d</th>
+          <th>Note</th>
+        </tr>
+      </thead>
+      <tbody id="live-rows"></tbody>
+    </table>
+    <p class="count">These protocols already trade. Their market cap is the market's own value —
+    shown apart, never mixed into the ranked board.</p>
+  </section>
+
+  <footer class="foot">
+    <p>Data: DefiLlama public API, snapshot as of the date above. TVL and 7-day change are the
+    snapshot's own figures; every implied value is computed from them by model radar-2 on this page.
+    Farm plans are generic steps derived from each protocol's category, chain, size and age — check
+    the protocol's own pages before you move any funds.</p>
+  </footer>
+</main>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

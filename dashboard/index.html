@@ -22,32 +22,56 @@
     <div>
       <h1>Every protocol that records no token, ranked by what its token would be worth.</h1>
       <p><span id="board-count">198</span> protocols with no token on record, valued the way a buyer would: what comparable
-      tokens already trade at, times the protocol's own size, growth and track record. The 40
+      tokens already trade at, times the protocol's own size, growth and track record, times the
+      fitted 12-month odds it launches a token. The 40
       protocols on the watchlist are the floor — the radar keeps every one of them, then finds
-      the early ones below it.</p>
+      the early ones below it. Each row shows its rank range across five refits of the model,
+      so a fragile rank is visible at a glance. Each row also carries a costed farm verdict —
+      FARM, MARGINAL or WAIT — priced from its own implied value.</p>
       <p class="warn">A protocol on this board <strong>records no token</strong> — that is what its
-      DefiLlama record says, not proof it has none. An implied value is this radar's own claim
-      about a token that may never exist. Nothing here predicts whether or when a token is issued.</p>
+      DefiLlama record says, not proof it has none. An implied value is this radar's own expected
+      value for a token that may never exist: the conditional value times the fitted 12-month
+      launch odds. The odds are the fitted chance a protocol like this one launches a token in
+      the next year — not the chance it ever has one, and not a prediction of when.</p>
     </div>
     <div class="facts" id="facts"></div>
   </section>
 
   <details class="method" id="method">
-    <summary>How the value is computed — model radar-2</summary>
+    <summary>How the value is computed — model radar-7</summary>
     <div class="method-body">
-      <p><code>implied = TVL × category multiple × growth × maturity</code></p>
+      <p><code>implied = fitted mcap(TVL, category) × growth × maturity × 12-mo launch odds</code></p>
       <ul>
-        <li><strong>Category multiple</strong> — the median market-cap-to-TVL ratio of the protocols
-        that already trade in the same category (at least 3 of them). Where fewer than 3 trade there,
-        the median across every listed protocol is used instead. Clamped to 0.05 – 1.50.</li>
+        <li><strong>Size curve</strong> — <code>log(market cap) = a + b·log(TVL)</code>, fit at run
+        time from the protocols that already trade (Huber-robust regression), plus a category
+        offset shrunk toward zero where few protocols trade there. No clamp: the board's TVL
+        range sits inside the listed protocols' range, so the curve interpolates. The fitted
+        parameters and fit statistics — in-sample and held-out — are in the panels below.</li>
         <li><strong>Growth</strong> — <code>1 + clamp(7d change, −50%, +150%) × 0.4</code>.</li>
         <li><strong>Maturity</strong> — <code>0.7 + min(age, 1460 days) / 1460 × 0.5</code>. A protocol
         that has run longer with no token has proven it can hold value without one. Unknown age counts
         as 365 days.</li>
+        <li><strong>Token odds</strong> — a piecewise hazard model fit at run time from all 758 protocols in
+        the snapshot: the launch rate is high in a protocol's first months and settles to a slow
+        background rate after, so the model carries an early-decay term 1 / (1 + age/90d)
+        beside the exposure offset log(age in years). The board multiplies by the forward 12-month
+        chance of launching, which does not grow with age — an old protocol that still records no
+        token is less likely to launch next year than a young one. The fitted coefficients,
+        in-sample and held-out scores, and the calibration are in the panels below.</li>
+        <li><strong>Farm plans</strong> — every row carries a costed seven-step plan with a verdict
+        (FARM / MARGINAL / WAIT) priced from its own implied value: capital by TVL tier, bridge
+        and gas fees, a T-bill hurdle on the same capital, and a break-even wallet count. Each
+        plan is priced at two wallet counts — a 5,000-wallet small program and a 10,000-wallet
+        reference — because a MARGINAL verdict means the farm pays in the small program but not
+        necessarily at the reference size. The assumptions behind the pricing are in the farm
+        panel below.</li>
         <li>Implied values are rounded to whole dollars; where two protocols compute the same value,
         the lower rank drops $1 so ranks stay distinct.</li>
       </ul>
       <div class="mults" id="multiples"></div>
+      <div class="mults" id="odds-box"></div>
+      <div class="mults" id="heldout-box"></div>
+      <div class="mults" id="farm-box"></div>
     </div>
   </details>
 
@@ -63,6 +87,9 @@
       <label class="check"><input type="checkbox" id="watchlist"> Watchlist only</label>
       <label>Sort <select id="sort">
         <option value="implied">Implied value</option>
+        <option value="odds">12-mo launch odds</option>
+        <option value="range">Rank range (widest)</option>
+        <option value="farm">Farm net/hour</option>
         <option value="tvl">TVL</option>
         <option value="change">7d change</option>
         <option value="age">Age</option>
@@ -78,10 +105,13 @@
       <thead>
         <tr>
           <th class="num">#</th>
+          <th class="num">Rank range</th>
           <th>Protocol</th>
           <th class="num">TVL</th>
           <th class="num">7d</th>
           <th class="num">Age</th>
+          <th class="num">12-mo odds</th>
+          <th class="num">Farm verdict</th>
           <th class="num">Implied value</th>
           <th></th>
         </tr>
@@ -110,9 +140,10 @@
 
   <footer class="foot">
     <p>Data: DefiLlama public API, snapshot as of the date above. TVL and 7-day change are the
-    snapshot's own figures; every implied value is computed from them by model radar-2 on this page.
-    Farm plans are generic steps derived from each protocol's category, chain, size and age — check
-    the protocol's own pages before you move any funds.</p>
+    snapshot's own figures; every implied value is computed from them by model radar-7 on this page.
+    Farm plans are costed per protocol from its own implied value — capital, fees, T-bill hurdle,
+    break-even wallet count and net per hour — under the stated assumptions in “How the value is
+    computed”. Check the protocol's own pages before you move any funds.</p>
   </footer>
 </main>
 <script src="../data.js"></script>

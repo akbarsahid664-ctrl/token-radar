@@ -72,7 +72,7 @@ body.detail-open .lede, body.detail-open .method { display: none; }
 .facts { display: grid; gap: var(--step-2); align-content: start; border-left: 1px solid var(--border); padding-left: var(--step-5); }
 .fact { display: flex; justify-content: space-between; gap: var(--step-4); font-size: 14px; }
 .fact span:first-child { color: var(--muted); }
-.fact span:last-child { font-family: var(--font-num); font-weight: 600; }
+.fact span:last-child { font-family: var(--font-num); font-weight: 600; text-align: right; overflow-wrap: anywhere; }
 
 .method {
   border: 1px solid var(--border); border-radius: var(--radius-panel);
@@ -126,6 +126,10 @@ body.detail-open .lede, body.detail-open .method { display: none; }
 .steps li { margin-bottom: var(--step-2); color: var(--muted); }
 .steps li strong { color: var(--ink); }
 .detail .note { margin-top: var(--step-4); color: var(--amber); font-size: 13px; }
+.detail .evidence {
+  margin: 0 0 var(--step-4); color: var(--muted); font-size: 13px;
+  border-left: 2px solid var(--accent); padding-left: var(--step-3);
+}
 
 .board-wrap { overflow-x: auto; }
 .board { width: 100%; border-collapse: collapse; }
@@ -140,6 +144,10 @@ body.detail-open .lede, body.detail-open .method { display: none; }
 .board .implied { color: var(--amber); font-weight: 700; }
 .board .pos { color: var(--positive); }
 .board .neg { color: var(--negative); }
+.board .farm-farm { color: var(--positive); font-weight: 700; }
+.board .farm-marginal { color: var(--amber); font-weight: 700; }
+.board .farm-wait { color: var(--muted); font-weight: 700; }
+.board .farm-sub { font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 1px; }
 .board .tag {
   display: inline-block; font-size: 11px; font-family: var(--font-num);
   border: 1px solid var(--accent); color: var(--accent); border-radius: 4px; padding: 1px 6px; margin-left: 6px;
